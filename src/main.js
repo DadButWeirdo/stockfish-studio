@@ -40,7 +40,7 @@ msg='Imported — check the board. '+(b=='white'?'White':'Black')+' (bottom) to 
 $('board').onclick=e=>{const d=e.target.closest('.sq');if(d)click(+d.dataset.sq)};
 for(const c of 'KQRBNPkqrbnp'){const b=document.createElement('button');b.textContent=G[c.toUpperCase()]+'\uFE0E';b.className=c==c.toUpperCase()?'pw':'pb';
 b.onclick=()=>{pal=pal===c?null:c;[...$('pal').children].forEach(x=>x.classList.remove('on'));if(pal)b.classList.add('on')};$('pal').appendChild(b)}
-const ex=document.createElement('button');ex.textContent='⌫';ex.onclick=()=>{pal=pal==='x'?null:'x';[...$('pal').children].forEach(x=>x.classList.remove('on'));if(pal)ex.classList.add('on')};$('pal').appendChild(ex);
+const ex=document.createElement('button');ex.textContent='⌫';ex.onclick=()=>{pal=pal==='x'?null:'x';[...$('pal').children].forEach(x=>x.classList.remove('on'));if(pal)ex.classList.add('on')};$('pal').insertBefore(ex,$('pal').children[6]);
 $('bClear').onclick=()=>{grid.fill('');render()};$('bStartPos').onclick=()=>{load(START);render()};$('bStart').onclick=start;
 $('bEdit').onclick=()=>{gen++;mode='setup';paused=false;over=false;sel=null;last=null;busy=false;turn=cur.turn;document.querySelector(`input[name=turn][value=${turn}]`).checked=true;render()};
 $('bPause').onclick=()=>{paused=!paused;render();engineMaybe()};$('bUndo').onclick=undo;$('bFlip').onclick=()=>{flipped=!flipped;render()};

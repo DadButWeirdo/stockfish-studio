@@ -25,3 +25,13 @@ header .logo{font-size:26px;line-height:1}header b{font-size:17px;letter-spacing
 button{transition:filter .15s,transform .05s}button:active{transform:scale(.97);filter:brightness(1.2)}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #6fa8dc;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---- layout fixes: fixed-height rows, sticky board, compact palette ---- */
+:root{--hh:56px}
+header{height:var(--hh);padding:0 14px}
+#app>div:first-child{position:sticky;top:var(--hh);z-index:4;background:var(--bg);padding-bottom:2px}
+#board{grid-template-columns:repeat(8,minmax(0,1fr));grid-template-rows:repeat(8,minmax(0,1fr))}
+.sq{min-width:0;min-height:0}
+#status{min-height:2.6em;margin:4px 2px 2px;font-size:14px;line-height:1.3}
+#pal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+#pal button{flex:none;width:100%;height:46px;font-size:24px}
