@@ -165,13 +165,41 @@ export function readPosition(d, W, H) {
   return { rows, bottom, unknown };
 }
 
+function sniffType(b) {
+  if (b[0] === 0x89 && b[1] === 0x50) return 'image/png';
+  if (b[0] === 0xff && b[1] === 0xd8) return 'image/jpeg';
+  if (b[0] === 0x52 && b[1] === 0x49 && b[8] === 0x57) return 'image/webp';
+  if (b[0] === 0x47 && b[1] === 0x49) return 'image/gif';
+  return '';
+}
+
+// Decode an image file. createImageBitmap is strict (it rejects slightly truncated files
+// and files without a MIME type); an <img> element is lenient, so it is the fallback.
+async function decode(file) {
+  const buf = await file.arrayBuffer();
+  if (!buf.byteLength) throw new Error('That file is empty - pick the screenshot again.');
+  const type = sniffType(new Uint8Array(buf, 0, Math.min(16, buf.byteLength))) || file.type;
+  const blob = new Blob([buf], { type });
+  try { return await createImageBitmap(blob); } catch (e) { /* fall through */ }
+  const url = URL.createObjectURL(blob);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    return img;
+  } catch (e) {
+    throw new Error('Could not open that image (' + (type || 'unknown type') + '). Try a PNG or JPEG screenshot.');
+  } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); }
+}
+
 /** Browser helper: File/Blob -> readPosition */
 export async function readScreenshot(file) {
-  const bmp = await createImageBitmap(file);
+  const src = await decode(file);
+  const w = src.naturalWidth || src.width, h = src.naturalHeight || src.height;
   const cv = document.createElement('canvas');
-  cv.width = bmp.width; cv.height = bmp.height;
+  cv.width = w; cv.height = h;
   const ctx = cv.getContext('2d', { willReadFrequently: true });
-  ctx.drawImage(bmp, 0, 0);
-  const img = ctx.getImageData(0, 0, cv.width, cv.height);
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, w, h);
   return readPosition(img.data, img.width, img.height);
 }
