@@ -1,0 +1,2 @@
+{ "appId": "com.stockfishstudio.app", "appName": "Stockfish Studio", "webDir": "dist", "backgroundColor": "#1c1c1e",
+  "android": { "allowMixedContent": false } }

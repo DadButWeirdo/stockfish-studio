@@ -1,0 +1,23 @@
+name: Build Android APK
+on:
+  push: { branches: [main] }
+  workflow_dispatch:
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 20, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 17 }
+      - run: npm install
+      - run: npm run build
+      - run: npx cap add android
+      - run: npx @capacitor/assets generate --android --assetPath assets || echo "icon step skipped"
+      - run: npx cap sync android
+      - run: cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stockfish-studio-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
